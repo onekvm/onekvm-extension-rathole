@@ -134,6 +134,7 @@
       .rh-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 22px; }
       .rh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
       .rh-value, .rh-settings > label, .rh-grid > label { display: grid; gap: 7px; min-width: 0; }
+      .rh-settings > label.rh-switch, .rh-grid > label.rh-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .rh-value code { overflow-wrap: anywhere; color: var(--n-text-color-1, #e5e7eb); font-family: var(--onekvm-font-mono, ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace); font-size: 13px; font-feature-settings: "tnum" 1, "zero" 1; font-variant-numeric: tabular-nums slashed-zero; font-weight: 500; line-height: 1.5; }
       .rh-value small, .rh-settings small, .rh-muted { color: var(--n-text-color-3, #888); }
       .rh-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
