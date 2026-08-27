@@ -1,0 +1,62 @@
+{
+  "manifest_version": 1,
+  "id": "rathole",
+  "i18n": {
+    "default": {"name": "rathole", "description": "Expose OneKVM through a self-hosted rathole server."},
+    "zh": {"name": "rathole", "description": "通过自建 rathole 服务端暴露 OneKVM。"},
+    "zh-TW": {"name": "rathole", "description": "透過自建 rathole 伺服器暴露 OneKVM。"}
+  },
+  "version": "@VERSION@",
+  "api_version": 2,
+  "architecture": "@ARCH@",
+  "kind": "service",
+  "author": "OneKVM",
+  "homepage": "https://github.com/onekvm/onekvm-extension-rathole",
+  "entrypoint": "bin/onekvm-rathole-controller",
+  "permissions": ["network"],
+  "capabilities": [],
+  "services": [{
+    "id": "rathole",
+    "i18n": {
+      "default": {"name": "rathole client", "description": "Outbound rathole tunnel client."},
+      "zh": {"name": "rathole 客户端", "description": "rathole 出站隧道客户端。"},
+      "zh-TW": {"name": "rathole 用戶端", "description": "rathole 出站隧道用戶端。"}
+    }
+  }],
+  "icon": {"source": "lucide", "name": "route"},
+  "page": {"title": "rathole", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "lucide", "name": "route"}},
+  "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-rathole-controller", "arguments": ["--controller"], "timeout_seconds": 5},
+  "methods": {"status": {}},
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["service_enabled", "remote_addr", "token", "transport", "services_json"],
+    "properties": {
+      "service_enabled": {
+        "type": "boolean", "title": "rathole client", "default": true,
+        "i18n": {"default": "rathole client", "zh": "rathole 客户端", "zh-TW": "rathole 用戶端"}
+      },
+      "remote_addr": {
+        "type": "string", "format": "address", "title": "Server address", "default": "", "maxLength": 253,
+        "i18n": {"default": "Server address", "zh": "服务端地址", "zh-TW": "伺服器位址"}
+      },
+      "token": {
+        "type": "string", "format": "password", "title": "Default token", "default": "", "maxLength": 4096,
+        "i18n": {"default": "Default token", "zh": "默认令牌", "zh-TW": "預設權杖"}
+      },
+      "transport": {
+        "type": "string", "title": "Transport", "default": "tcp",
+        "enum": ["tcp", "tls", "noise"],
+        "i18n": {"default": "Transport", "zh": "传输协议", "zh-TW": "傳輸協定"}
+      },
+      "services_json": {
+        "type": "string", "title": "Services", "default": "[{\"name\":\"onekvm-https\",\"type\":\"tcp\",\"local_addr\":\"127.0.0.1:443\"}]", "maxLength": 4096,
+        "i18n": {"default": "Services", "zh": "服务列表", "zh-TW": "服務清單"}
+      }
+    }
+  },
+  "secret_fields": ["/token"],
+  "memory_budget": "12M",
+  "resource_limits": {"memory_max": "24M", "cpu_quota": "30%", "tasks_max": 32, "limit_nofile": 512},
+  "healthcheck": {"type": "exec", "command": ["bin/onekvm-rathole-controller", "--health"], "timeout_seconds": 5}
+}
