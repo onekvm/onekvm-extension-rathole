@@ -46,7 +46,7 @@
       },
       "transport": {
         "type": "string", "title": "Transport", "default": "tcp",
-        "enum": ["tcp", "tls", "noise"],
+        "enum": ["tcp"],
         "i18n": {"default": "Transport", "zh": "传输协议", "zh-TW": "傳輸協定"}
       },
       "services_json": {

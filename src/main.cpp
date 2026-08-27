@@ -309,9 +309,7 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
       OptionalString(root, "services_json", settings.services_json);
   json_object_put(root);
   if (!valid || settings.remote_addr.size() > 253 ||
-      settings.token.size() > 4096 ||
-      (settings.transport != "tcp" && settings.transport != "tls" &&
-       settings.transport != "noise") ||
+      settings.token.size() > 4096 || settings.transport != "tcp" ||
       settings.services_json.size() > 4096) {
     error = "invalid rathole settings";
     return false;

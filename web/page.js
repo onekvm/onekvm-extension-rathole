@@ -9,7 +9,7 @@
   })
   const namePattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/
   const typeOptions = ['tcp', 'udp'].map((value) => ({ label: value, value }))
-  const transportOptions = ['tcp', 'tls', 'noise'].map((value) => ({ label: value, value }))
+  const transportOptions = ['tcp'].map((value) => ({ label: value, value }))
 
   function parseServices(settings) {
     try {
@@ -45,6 +45,7 @@
       saved.value = snapshot()
       const dirty = computed(() => snapshot() !== saved.value)
       const valid = computed(() => remoteAddr.value.length <= 253 && token.value.length <= 4096 &&
+        transport.value === 'tcp' &&
         services.value.length <= 16 && services.value.every((service) => namePattern.test(service.name) && service.local_addr.length > 0 && service.local_addr.length <= 253))
 
       const unregister = props.host.registerSettings({
