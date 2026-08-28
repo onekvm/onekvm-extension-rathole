@@ -2,9 +2,9 @@
   "manifest_version": 1,
   "id": "rathole",
   "i18n": {
-    "default": {"name": "rathole", "description": "Expose OneKVM through a self-hosted rathole server."},
-    "zh": {"name": "rathole", "description": "通过自建 rathole 服务端暴露 OneKVM。"},
-    "zh-TW": {"name": "rathole", "description": "透過自建 rathole 伺服器暴露 OneKVM。"}
+    "default": {"name": "rathole", "description": "Intranet penetration with a self-hosted rathole server."},
+    "zh": {"name": "rathole", "description": "通过自建 rathole 做内网穿透。"},
+    "zh-TW": {"name": "rathole", "description": "透過自建 rathole 做內網穿透。"}
   },
   "version": "@VERSION@",
   "api_version": 2,
@@ -23,8 +23,8 @@
       "zh-TW": {"name": "rathole 用戶端", "description": "rathole 出站隧道用戶端。"}
     }
   }],
-  "icon": {"source": "lucide", "name": "route"},
-  "page": {"title": "rathole", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "lucide", "name": "route"}},
+  "icon": {"source": "custom", "path": "web/logo.png"},
+  "page": {"title": "rathole", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "custom", "path": "web/logo.png"}},
   "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-rathole-controller", "arguments": ["--controller"], "timeout_seconds": 5},
   "methods": {"status": {}},
   "settings_schema": {
