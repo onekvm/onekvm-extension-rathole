@@ -85,12 +85,12 @@
 
       return () => h('section', { class: 'rh-page' }, [
         h('div', { class: 'rh-heading' }, [
-          h('div', [h('h2', labels.title), h('p', labels.description)]),
-          h(NButton, { secondary: true, loading: busy.value === 'refresh', disabled: Boolean(busy.value && busy.value !== 'refresh'), onClick: () => refresh(true) }, { default: () => labels.refresh }),
+          h('p', labels.description),
+          h(NButton, { secondary: true, size: 'small', loading: busy.value === 'refresh', disabled: Boolean(busy.value && busy.value !== 'refresh'), onClick: () => refresh(true) }, { default: () => labels.refresh }),
         ]),
         error.value ? h(NAlert, { type: 'error', showIcon: false }, { default: () => error.value }) : null,
         h(NSpin, { show: loading.value && status.value.remoteAddr == null }, { default: () => h('article', { class: 'rh-status' }, [
-          h('div', { class: 'rh-status-title' }, [h('strong', labels.status), h(NTag, { type: status.value.ready ? 'success' : 'warning', bordered: false }, { default: () => status.value.ready ? labels.ready : labels.missing })]),
+          h(NTag, { size: 'small', type: status.value.ready ? 'success' : 'warning', bordered: false }, { default: () => status.value.ready ? labels.ready : labels.missing }),
           h('div', { class: 'rh-values' }, [
             valueRow(labels.server, status.value.remoteAddr),
             valueRow(labels.transport, status.value.transport),
@@ -126,15 +126,16 @@
     apiVersion: 1,
     component: Page,
     styles: [`
-      .rh-page { display: grid; gap: 14px; }
-      .rh-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-      .rh-heading h2 { margin: 0; font-size: 18px; }
-      .rh-heading p { margin: 5px 0 0; color: var(--n-text-color-3, #888); max-width: 56ch; line-height: 1.45; }
-      .rh-status, .rh-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--n-border-color, #444); border-radius: 8px; }
-      .rh-status-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .rh-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 22px; }
+      .rh-page { display: grid; gap: 10px; }
+      .rh-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .rh-heading p { margin: 0; color: var(--n-text-color-3, #888); font-size: 13px; line-height: 1.4; }
+      .rh-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--n-border-color, #444); border-radius: 6px; }
+      .rh-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--n-border-color, #444); border-radius: 8px; }
+      .rh-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
       .rh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
-      .rh-value, .rh-settings > label, .rh-grid > label { display: grid; gap: 7px; min-width: 0; }
+      .rh-value { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+      .rh-status-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .rh-settings > label, .rh-grid > label { display: grid; gap: 7px; min-width: 0; }
       .rh-settings > label.rh-switch, .rh-grid > label.rh-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .rh-value code { overflow-wrap: anywhere; color: var(--n-text-color-1, #e5e7eb); font-family: var(--onekvm-font-mono, ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace); font-size: 13px; font-feature-settings: "tnum" 1, "zero" 1; font-variant-numeric: tabular-nums slashed-zero; font-weight: 500; line-height: 1.5; }
       .rh-value small, .rh-settings small, .rh-muted { color: var(--n-text-color-3, #888); }
