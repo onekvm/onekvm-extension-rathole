@@ -31,16 +31,18 @@ ONEKVM_EXTENSION_ID = "rathole"
 ONEKVM_EXTENSION_API_VERSION = "2"
 ONEKVM_EXTENSION_MANIFEST_TEMPLATE = "${UNPACKDIR}/extension/manifest.json.in"
 
-PACKAGES = "${PN}-dbg ${PN}-runtime ${PN}"
+PACKAGES = "${PN}-dbg rathole ${PN}"
 FILES:${PN} = "\
     ${ONEKVM_EXTENSION_ROOT}/bin/onekvm-rathole-controller \
     ${ONEKVM_EXTENSION_ROOT}/manifest.json \
     ${ONEKVM_EXTENSION_ROOT}/web \
 "
-FILES:${PN}-runtime = "${ONEKVM_EXTENSION_ROOT}/bin/rathole"
-RDEPENDS:${PN} += "${PN}-runtime (= ${EXTENDPKGV})"
+FILES:rathole = "${ONEKVM_EXTENSION_ROOT}/bin/rathole"
+RDEPENDS:${PN} += "rathole"
+RREPLACES:rathole += "${PN}-runtime (<= 1.0.0-r0)"
+RCONFLICTS:rathole += "${PN}-runtime (<= 1.0.0-r0)"
 INSANE_SKIP:${PN} += "already-stripped"
-INSANE_SKIP:${PN}-runtime += "already-stripped"
+INSANE_SKIP:rathole += "already-stripped"
 INSANE_SKIP:${PN}-dbg += "buildpaths"
 
 do_compile:prepend() {
