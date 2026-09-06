@@ -1,0 +1,68 @@
+SUMMARY = "OneKVM rathole client service extension"
+HOMEPAGE = "https://github.com/rapiz1/rathole"
+LICENSE = "GPL-3.0-only & Apache-2.0"
+LIC_FILES_CHKSUM = "\
+    file://../extension/LICENSE;md5=1ebbd3e34237af26da5dc08a4e440464 \
+    file://LICENSE;md5=e23fadd6ceef8c618fc1c65191d846fa \
+"
+PR = "r1"
+
+ONEKVM_COMPONENT_GIT_URI ??= "git://github.com/onekvm/onekvm-extension-rathole.git;protocol=https;branch=main"
+ONEKVM_COMPONENT_SRCREV ??= ""
+SRC_URI = "\
+    ${ONEKVM_COMPONENT_GIT_URI};name=extension;destsuffix=extension \
+    git://github.com/rapiz1/rathole.git;protocol=https;nobranch=1;name=rathole;destsuffix=rathole \
+    file://0001-time-0.3.29-rustc-1.80-e0282.patch;apply=no \
+"
+SRCREV_FORMAT = "extension_rathole"
+SRCREV_extension = "${ONEKVM_COMPONENT_SRCREV}"
+SRCREV_rathole = "ebb764ae53d7ffe4fcb45f83f7563bec5c74199d"
+S = "${UNPACKDIR}/rathole"
+
+require onekvm-extension-rathole-crates.inc
+
+inherit cargo cargo-update-recipe-crates onekvm-extension
+
+# Client-only: skip TLS/OpenSSL so the recipe matches the TCP-only UI.
+CARGO_BUILD_FLAGS:append = " --no-default-features --features client"
+
+DEPENDS += "json-c"
+ONEKVM_EXTENSION_ID = "rathole"
+ONEKVM_EXTENSION_API_VERSION = "2"
+ONEKVM_EXTENSION_MANIFEST_TEMPLATE = "${UNPACKDIR}/extension/manifest.json.in"
+
+PACKAGES = "${PN}-dbg ${PN}-runtime ${PN}"
+FILES:${PN} = "\
+    ${ONEKVM_EXTENSION_ROOT}/bin/onekvm-rathole-controller \
+    ${ONEKVM_EXTENSION_ROOT}/manifest.json \
+    ${ONEKVM_EXTENSION_ROOT}/web \
+"
+FILES:${PN}-runtime = "${ONEKVM_EXTENSION_ROOT}/bin/rathole"
+RDEPENDS:${PN} += "${PN}-runtime (= ${EXTENDPKGV})"
+INSANE_SKIP:${PN} += "already-stripped"
+INSANE_SKIP:${PN}-runtime += "already-stripped"
+INSANE_SKIP:${PN}-dbg += "buildpaths"
+
+do_compile:prepend() {
+    time_parse="${CARGO_HOME}/bitbake/time-0.3.29/src/format_description/parse/mod.rs"
+    if grep -q 'collect::<Result<Box<_>, _>>' "$time_parse" 2>/dev/null; then
+        patch -p1 -d "${CARGO_HOME}/bitbake/time-0.3.29" \
+            < "${UNPACKDIR}/0001-time-0.3.29-rustc-1.80-e0282.patch"
+    fi
+    if ! grep -q 'into_boxed_slice' "$time_parse"; then
+        bbfatal "time 0.3.29 rustc 1.80 patch did not apply"
+    fi
+
+    install -d ${B}/bin
+    ${CXX} ${CXXFLAGS} -I${STAGING_INCDIR} \
+        ${UNPACKDIR}/extension/src/main.cpp ${STAGING_LIBDIR}/libjson-c.a -lm ${LDFLAGS} \
+        -o ${B}/bin/onekvm-rathole-controller
+}
+
+do_install() {
+    oe_runmake -C ${UNPACKDIR}/extension install \
+        CONTROLLER_BINARY=${B}/bin/onekvm-rathole-controller \
+        RUNTIME_BINARY=${B}/target/${RUST_HOST_SYS}/${BUILD_DIR}/rathole \
+        DESTDIR=${D} PREFIX=${ONEKVM_EXTENSION_ROOT} \
+        VERSION=${PV} ARCH=${TARGET_ARCH}
+}
