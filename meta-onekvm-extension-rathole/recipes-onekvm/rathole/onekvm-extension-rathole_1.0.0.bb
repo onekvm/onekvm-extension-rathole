@@ -23,6 +23,13 @@ require onekvm-extension-rathole-crates.inc
 
 inherit cargo cargo-update-recipe-crates onekvm-extension
 
+# Both Git fetches are complete source trees.  Neither one is a Git crate
+# dependency from Cargo.lock, so cargo_common_do_patch_paths must not turn the
+# non-Cargo extension tree into a package named "extension".
+python cargo_common_do_patch_paths() {
+    return
+}
+
 # Client-only: skip TLS/OpenSSL so the recipe matches the TCP-only UI.
 CARGO_BUILD_FLAGS:append = " --no-default-features --features client"
 
