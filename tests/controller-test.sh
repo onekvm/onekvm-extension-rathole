@@ -19,7 +19,9 @@ cat >"$test_root/bin/rathole" <<'EOF'
 printf '%s\n' "$@" >"$ONEKVM_EXTENSION_DATA/args"
 EOF
 chmod 0755 "$test_root/bin/rathole"
-ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" "$test_root/bin/onekvm-rathole-controller" --run
+ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" \
+ONEKVM_RATHOLE="$test_root/bin/rathole" \
+    "$test_root/bin/onekvm-rathole-controller" --run
 grep -q -- "--client" "$test_root/data/args"
 grep -q 'remote_addr = "rathole.example.com:2333"' "$test_root/data/client.toml"
 grep -q '\[client.services.onekvm-https\]' "$test_root/data/client.toml"

@@ -9,7 +9,7 @@
   "version": "@VERSION@",
   "api_version": 2,
   "architecture": "@ARCH@",
-  "kind": "service",
+  "kind": "network",
   "author": "OneKVM",
   "homepage": "https://github.com/onekvm/onekvm-extension-rathole",
   "entrypoint": "bin/onekvm-rathole-controller",
@@ -26,7 +26,7 @@
   "icon": {"source": "custom", "path": "web/logo.png"},
   "page": {"title": "rathole", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "custom", "path": "web/logo.png"}},
   "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-rathole-controller", "arguments": ["--controller"], "timeout_seconds": 5},
-  "methods": {"status": {}},
+  "methods": {"status": {}, "config": {}},
   "settings_schema": {
     "type": "object",
     "additionalProperties": false,
@@ -52,6 +52,14 @@
       "services_json": {
         "type": "string", "title": "Services", "default": "[{\"name\":\"onekvm-https\",\"type\":\"tcp\",\"local_addr\":\"127.0.0.1:443\"}]", "maxLength": 4096,
         "i18n": {"default": "Services", "zh": "服务列表", "zh-TW": "服務清單"}
+      },
+      "use_custom_config": {
+        "type": "boolean", "title": "Use config file", "default": false,
+        "i18n": {"default": "Use config file", "zh": "使用配置文件", "zh-TW": "使用設定檔"}
+      },
+      "custom_config": {
+        "type": "string", "title": "Config file", "default": "", "maxLength": 4096,
+        "i18n": {"default": "Config file", "zh": "配置文件", "zh-TW": "設定檔"}
       }
     }
   },

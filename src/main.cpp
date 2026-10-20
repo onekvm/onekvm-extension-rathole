@@ -141,13 +141,9 @@ bool OptionalInt(json_object *root, const char *name, int &output) {
 }
 
 std::string Executable(std::string_view name) {
-  std::vector<char> buffer(4096);
-  const ssize_t length =
-      readlink("/proc/self/exe", buffer.data(), buffer.size() - 1);
-  if (length <= 0)
-    return "bin/" + std::string(name);
-  buffer[static_cast<std::size_t>(length)] = '\0';
-  return (std::filesystem::path(buffer.data()).parent_path() / name).string();
+  if (name == "rathole")
+    return EnvironmentPath("ONEKVM_RATHOLE", "/usr/bin/rathole");
+  return std::string(name);
 }
 
 [[noreturn]] void Exec(std::vector<std::string> arguments) {
@@ -270,6 +266,8 @@ struct Settings {
   std::string services_json =
       "[{\"name\":\"onekvm-https\",\"type\":\"tcp\",\"local_addr\":\"127.0.0.1:443\"}]";
   std::vector<Service> services;
+  bool use_custom_config = false;
+  std::string custom_config;
 };
 
 bool ValidName(std::string_view name) {
@@ -336,11 +334,14 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
       OptionalString(root, "remote_addr", settings.remote_addr) &&
       OptionalString(root, "token", settings.token) &&
       OptionalString(root, "transport", settings.transport) &&
-      OptionalString(root, "services_json", settings.services_json);
+      OptionalString(root, "services_json", settings.services_json) &&
+      OptionalBool(root, "use_custom_config", settings.use_custom_config) &&
+      OptionalString(root, "custom_config", settings.custom_config);
   json_object_put(root);
   if (!valid || settings.remote_addr.size() > 253 ||
       settings.token.size() > 4096 || settings.transport != "tcp" ||
-      settings.services_json.size() > 4096) {
+      settings.services_json.size() > 4096 ||
+      settings.custom_config.size() > 4096) {
     error = "invalid rathole settings";
     return false;
   }
@@ -348,8 +349,12 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
 }
 
 bool Ready(const Settings &settings) {
-  return settings.service_enabled && !settings.remote_addr.empty() &&
-         !settings.token.empty() && !settings.services.empty();
+  if (!settings.service_enabled)
+    return false;
+  if (settings.use_custom_config)
+    return !settings.custom_config.empty();
+  return !settings.remote_addr.empty() && !settings.token.empty() &&
+         !settings.services.empty();
 }
 
 void PrintStatus(const Settings &settings) {
@@ -374,7 +379,7 @@ void PrintStatus(const Settings &settings) {
   json_object_put(plan);
 }
 
-int Start(const Settings &settings, const std::string &data, std::string &error) {
+std::string RenderConfig(const Settings &settings) {
   std::string config = "[client]\nremote_addr = " +
                        EscapeQuoted(settings.remote_addr) +
                        "\ndefault_token = " + EscapeQuoted(settings.token) +
@@ -385,8 +390,17 @@ int Start(const Settings &settings, const std::string &data, std::string &error)
     config += "type = " + EscapeQuoted(service.type) + "\n";
     config += "local_addr = " + EscapeQuoted(service.local_addr) + "\n";
   }
+  return config;
+}
+
+std::string EffectiveConfig(const Settings &settings) {
+  return settings.use_custom_config ? settings.custom_config
+                                    : RenderConfig(settings);
+}
+
+int Start(const Settings &settings, const std::string &data, std::string &error) {
   const std::string config_path = data + "/client.toml";
-  if (!WriteSecret(config_path, config, error))
+  if (!WriteSecret(config_path, EffectiveConfig(settings), error))
     return 1;
   Exec({Executable("rathole"), "--client", config_path});
 }
@@ -424,14 +438,33 @@ bool Controller(std::string &error) {
     const std::string method =
         method_valid ? json_object_get_string(method_value) : "";
     json_object_put(root);
-    if (method != "status") {
+    if (method != "status" && method != "config") {
       error = "unknown public method " + method;
       return false;
     }
     Settings settings;
     if (!LoadSettings(true, settings, error))
       return false;
-    PrintStatus(settings);
+    if (method == "config") {
+      json_object *response = json_object_new_object();
+      json_object_object_add(response, "filename",
+                             json_object_new_string("client.toml"));
+      json_object_object_add(
+          response, "content",
+          json_object_new_string(EffectiveConfig(settings).c_str()));
+      json_object_object_add(
+          response, "custom",
+          json_object_new_boolean(settings.use_custom_config));
+      json_object *plan = json_object_new_object();
+      json_object_object_add(plan, "actions", json_object_new_array());
+      json_object_object_add(plan, "response", response);
+      std::cout << json_object_to_json_string_ext(plan, JSON_C_TO_STRING_PLAIN)
+                << '\n'
+                << std::flush;
+      json_object_put(plan);
+    } else {
+      PrintStatus(settings);
+    }
     return true;
   }
   json_object_put(root);
