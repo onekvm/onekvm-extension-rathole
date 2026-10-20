@@ -10,8 +10,8 @@
 ## 安装与启用
 
 ```sh
-onekvm-plugin-manager enable rathole
-onekvm-plugin-manager disable rathole
+onekvm-extension enable rathole
+onekvm-extension disable rathole
 ```
 
 ## 许可证

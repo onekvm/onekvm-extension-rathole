@@ -10,8 +10,8 @@ Lightweight rathole client for publishing local OneKVM ports through a self-host
 ## Install and enable
 
 ```sh
-onekvm-plugin-manager enable rathole
-onekvm-plugin-manager disable rathole
+onekvm-extension enable rathole
+onekvm-extension disable rathole
 ```
 
 ## License
