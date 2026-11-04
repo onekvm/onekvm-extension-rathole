@@ -30,7 +30,7 @@
   "settings_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["service_enabled", "remote_addr", "token", "transport", "services_json"],
+    "required": ["service_enabled", "transport", "services_json"],
     "properties": {
       "service_enabled": {
         "type": "boolean", "title": "rathole client", "default": true,
