@@ -48,7 +48,7 @@ FILES:${PN} = "\
     ${ONEKVM_EXTENSION_ROOT}/web \
 "
 FILES:rathole = "${bindir}/rathole"
-RDEPENDS:${PN} += "rathole"
+RDEPENDS:${PN} += "rathole onekvm-extension-dedicated-account"
 RREPLACES:rathole += "${PN}-runtime (<= 1.0.0-r0)"
 RCONFLICTS:rathole += "${PN}-runtime (<= 1.0.0-r0)"
 INSANE_SKIP:${PN} += "already-stripped"
