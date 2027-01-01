@@ -34,7 +34,10 @@ std::string ConfigPath() {
          "/config.json";
 }
 
-std::string DataPath() {
+std::string GeneratedConfigDirectory() {
+  const auto sockets = EnvironmentPath("ONEKVM_EXTENSION_SOCKET", "");
+  if (!sockets.empty())
+    return sockets + "/generated";
   return EnvironmentPath("ONEKVM_EXTENSION_DATA",
                          "/data/onekvm/extensions/rathole");
 }
@@ -555,7 +558,7 @@ bool Controller(std::string &error) {
     return true;
   }
   if (event == "enable" || event == "config_changed") {
-    const auto data = DataPath();
+    const auto data = GeneratedConfigDirectory();
     if (!PrepareDirectory(data, 0750, error) ||
         !PrepareConfig(settings, data, error))
       return false;
@@ -572,7 +575,7 @@ int Run(std::string &error) {
     error = "extension is not configured";
     return 1;
   }
-  const std::string data = DataPath();
+  const std::string data = GeneratedConfigDirectory();
   if (!PrepareDirectory(data, 0750, error))
     return 1;
   return Start(settings, data, error);
